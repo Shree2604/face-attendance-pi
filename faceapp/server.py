@@ -7,6 +7,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 from . import config
 
+url = ""  # set by start(), used to print links to photos
 PAGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "page.html")
 
 
@@ -64,9 +65,11 @@ def _address():
 
 def start(live):
     """Serve the live page and the out/ folder, and print the link."""
+    global url
     os.makedirs(config.OUT_DIR, exist_ok=True)
     handler = partial(_Handler, directory=config.OUT_DIR, live=live)
     server = ThreadingHTTPServer(("", config.PORT), handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    print(f"\n  Live view: http://{_address()}:{config.PORT}\n"
+    url = f"http://{_address()}:{config.PORT}"
+    print(f"\n  Live view: {url}\n"
           "  Open this link in the browser on your computer.")
