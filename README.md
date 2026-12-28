@@ -1,20 +1,25 @@
-# Face Attendance on Raspberry Pi
+# 📸 Face Attendance on Raspberry Pi
 
-Register people, take a group photo and see who is present. Uses the pretrained
-YuNet (detection) and SFace (recognition) models from OpenCV Zoo. No training needed.
+### One group photo. See who's here.
 
-## Hardware
+No roll call and no model training. Register your team, take a photo and get the names.
+
+**👤 Register** → **📷 Snap** → **✅ See who's present**
+
+[Get started](#get-the-code) · [Fix a bad capture](#redo-or-delete-a-face) · [Privacy](#privacy)
+
+## 🧰 What you need
 Raspberry Pi 4 (4 GB) with a Pi Camera or USB webcam.
 
 ## Get the code
-On the Pi, with internet (replace YOUR-USERNAME):
+On the Pi, with internet:
 
     deactivate 2>/dev/null
     cd ~
-    git clone https://github.com/YOUR-USERNAME/face-attendance-pi.git
+    git clone https://github.com/Shree2604/face-attendance-pi.git
     cd face-attendance-pi
 
-## Run in this order
+## 🚀 Five steps to your first roll call
 Connect the camera with the Pi powered off. Run everything from this folder.
 
 **1. Set up (once)**: this project has its own environment in `.venv`
@@ -45,6 +50,8 @@ In every new terminal, go to this folder and run `source .venv/bin/activate`.
 
 Type q to quit either script.
 
+🎉 **Names on screen? You're done.**
+
 ## Live view
 Both scripts print a link such as `http://192.168.1.20:8000`. Open it in the browser on your
 computer to see the camera, the names on each face and the roll call. Keep typing in the SSH terminal.
@@ -60,17 +67,36 @@ Ask permission before registering anyone. Face data stays in `data/`, is not com
 to Git, and should be deleted after the event. While a script runs, anyone on the same network can watch the live video and view the photos.
 It can miss or misname people, so it is a demo, not an official attendance system.
 
-## Switching to the other project
-Each project has its own `.venv`. Stop the running script, then:
+## Redo or delete a face
+No training is needed. Run these from the project folder.
 
-    deactivate
-    cd ~/predictive-maintenance-pi
-    source .venv/bin/activate
+**Redo a bad capture:** run `python register.py` and enter exactly the same name. The new samples replace the old ones.
 
-Set up the other project once first, using its README.
+**List registered names**
+
+    python3 -c "import json; print(list(json.load(open('data/people.json'))))"
+
+**Delete one person** (replace NAME, permanent)
+
+    python3 -c "import json; p='data/people.json'; d=json.load(open(p)); d.pop('NAME'); json.dump(d, open(p,'w'))"
+
+**Delete everyone** (permanent)
+
+    rm -f data/people.json
+
+**Delete saved photos**
+
+    rm -f out/*.jpg
+
+## Shut down or restart the Pi
+
+    sudo shutdown -h now
+
+Wait until the green LED stops blinking before unplugging the power.
+
+    sudo reboot
 
 ## Updating to the latest code
 
     cd ~/face-attendance-pi
     git pull
-
