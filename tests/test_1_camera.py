@@ -10,5 +10,7 @@ from faceapp import camera, config
 os.makedirs(config.OUT_DIR, exist_ok=True)
 grab = camera.open_camera()
 path = os.path.join(config.OUT_DIR, "test.jpg")
-cv2.imwrite(path, grab())
+for _ in range(10):  # let the exposure settle
+    frame = grab()
+cv2.imwrite(path, frame)
 print("PASS: photo saved to", path)

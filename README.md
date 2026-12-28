@@ -7,11 +7,11 @@ YuNet (detection) and SFace (recognition) models from OpenCV Zoo. No training ne
 Raspberry Pi 4 (4 GB) with a Pi Camera or USB webcam.
 
 ## Get the code
-On the Pi, with internet (replace Shree2604):
+On the Pi, with internet (replace YOUR-USERNAME):
 
     deactivate 2>/dev/null
     cd ~
-    git clone https://github.com/Shree2604/face-attendance-pi.git
+    git clone https://github.com/YOUR-USERNAME/face-attendance-pi.git
     cd face-attendance-pi
 
 ## Run in this order
@@ -43,12 +43,21 @@ In every new terminal, go to this folder and run `source .venv/bin/activate`.
 
     python recognize.py
 
-Type q to quit either script. While it runs, view photos at
-http://<pi-hostname>.local:8000/last.jpg (registering) or /result.jpg (group photo).
+Type q to quit either script.
+
+## Live view
+Both scripts print a link such as `http://192.168.1.20:8000`. Open it in the browser on your
+computer to see the camera, the names on each face and the roll call. Keep typing in the SSH terminal.
+
+If the link does not open, send it through SSH instead. On your computer, run:
+
+    ssh -L 8000:localhost:8000 YOUR-PI-USER@YOUR-PI-HOSTNAME.local
+
+Run the script in that session and open http://localhost:8000.
 
 ## Privacy
 Ask permission before registering anyone. Face data stays in `data/`, is not committed
-to Git, and should be deleted after the event. Anyone on the same network can view the photos.
+to Git, and should be deleted after the event. While a script runs, anyone on the same network can watch the live video and view the photos.
 It can miss or misname people, so it is a demo, not an official attendance system.
 
 ## Switching to the other project

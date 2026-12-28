@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Face attendance</title>
+<style>
+  :root { --wall:#14212b; --paper:#fff; --ink:#1b2a4a; --rule:#c9d6ee; --here:#16794a; --margin:#d9534f; }
+  * { box-sizing:border-box; margin:0; }
+  body { background:var(--wall); color:#eef3f8; font:16px/1.5 system-ui,sans-serif; padding:24px; }
+  h1 { font:600 1.6rem Georgia,serif; margin-bottom:16px; }
+  h2 { font:600 1.15rem Georgia,serif; }
+  main { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:24px; align-items:start; }
+  img { display:block; width:100%; border-radius:6px; background:#000; }
+  .sheet { background:var(--paper); color:var(--ink); border-radius:4px; padding:16px 16px 16px 0; }
+  .sheet > * { padding-left:16px; }
+  .sheet ul { list-style:none; padding:0; margin-top:8px; border-top:2px solid var(--ink); }
+  li { display:flex; justify-content:space-between; gap:12px; line-height:40px; padding:0 12px 0 44px;
+       border-bottom:1px solid var(--rule); position:relative; overflow-wrap:anywhere; }
+  li::before { content:""; position:absolute; inset:0 auto 0 30px; border-left:2px solid var(--margin); }
+  li.here { background:#e7f5ec; }
+  li.here span { color:var(--here); font-weight:700; white-space:nowrap; }
+  p.note { margin-top:12px; }
+  #photo { margin-top:24px; }
+  #photo h2 { margin-bottom:8px; }
+  @media (max-width:800px) { main { grid-template-columns:1fr; } body { padding:12px; } }
+</style>
+</head>
+<body>
+<h1>Face attendance</h1>
+<main>
+  <div>
+    <img src="/stream" alt="Live camera view">
+    <section id="photo" hidden>
+      <h2>Latest group photo</h2>
+      <img alt="Group photo with names">
+    </section>
+  </div>
+  <aside class="sheet">
+    <h2 id="total">Roll call</h2>
+    <ul id="roll"></ul>
+    <p class="note" id="note">Connecting…</p>
+  </aside>
+</main>
+<script>
+  let photos = 0;
+  const $ = id => document.getElementById(id);
+  async function refresh() {
+    try {
+      const s = await (await fetch("/status", {cache: "no-store"})).json();
+      $("roll").replaceChildren(...s.people.map(name => {
+        const li = document.createElement("li"), mark = document.createElement("span");
+        const here = s.seen.includes(name);
+        li.className = here ? "here" : "";
+        mark.textContent = here ? "✓ in view" : "";
+        li.append(name, mark);
+        return li;
+      }));
+      $("total").textContent = `Roll call: ${s.seen.length} of ${s.people.length} in view`;
+      $("note").textContent = !s.people.length ? "Nobody registered yet. Use the SSH terminal to add someone."
+        : s.unknown ? `Unknown faces in view: ${s.unknown}` : "";
+      if (s.photos !== photos) {
+        photos = s.photos;
+        $("photo").hidden = false;
+        $("photo").querySelector("img").src = "/result.jpg?" + photos;
+      }
+    } catch {
+      $("note").textContent = "Lost connection. Run the script on the Pi, then reload this page.";
+    }
+    setTimeout(refresh, 700);
+  }
+  refresh();
+</script>
+</body>
+</html>

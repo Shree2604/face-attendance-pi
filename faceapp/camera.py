@@ -23,12 +23,12 @@ def _usb_camera():
     cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*"MJPG"))
     cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1920)
     cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 1080)
+    cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
     if not cap.isOpened():
         raise SystemExit("No camera found")
 
     def grab():
-        for _ in range(5):  # drop old buffered frames
-            ok, frame = cap.read()
+        ok, frame = cap.read()
         if not ok:
             raise SystemExit("Camera read failed")
         return frame
